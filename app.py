@@ -343,14 +343,15 @@ tailwind.config = { theme: { extend: { colors: {
         </div>
         <div class="mb-4">
           <p class="text-[11px] sm:text-[12px] font-semibold text-ink-700 mb-2">BTC Address</p>
-          <div class="bg-ink-50 border border-ink-200 rounded-lg p-2.5 text-[10px] sm:text-[11px] font-mono break-all text-ink-600">bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</div>
+          <div class="bg-ink-50 border border-ink-200 rounded-lg p-2.5 text-[10px] sm:text-[11px] font-mono break-all text-ink-600">bc1qefyxyntex05ratgjkcv8kq7crpc38h9gj8f8s7</div>
           <div class="w-36 h-36 sm:w-40 sm:h-40 bg-ink-100 rounded-lg mx-auto mt-3 flex items-center justify-center overflow-hidden">
             <img src="/static/crypto.png" alt="BTC QR" class="w-full h-full object-contain" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=&quot;text-ink-400 text-[10px]&quot;>crypto.png</span>'">
           </div>
         </div>
         <div>
           <p class="text-[11px] sm:text-[12px] font-semibold text-ink-700 mb-2">USDT (TRC20) Address</p>
-          <div class="bg-ink-50 border border-ink-200 rounded-lg p-2.5 text-[10px] sm:text-[11px] font-mono break-all text-ink-600">TXyz1234567890abcdefghijklmnopqrstuv</div>
+          <div class="bg-ink-50 border border-ink-200 rounded-lg p-2.5 text-[10px] sm:text-[11px] font-mono break-all text-ink-600">0x6a656567FC13E44aa9933262ef3cE27Bc62b1473
+</div>
           <div class="w-36 h-36 sm:w-40 sm:h-40 bg-ink-100 rounded-lg mx-auto mt-3 flex items-center justify-center overflow-hidden">
             <img src="/static/usdt.png" alt="USDT QR" class="w-full h-full object-contain" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=&quot;text-ink-400 text-[10px]&quot;>usdt.png</span>'">
           </div>
