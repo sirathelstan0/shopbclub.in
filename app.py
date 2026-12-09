@@ -350,8 +350,7 @@ tailwind.config = { theme: { extend: { colors: {
         </div>
         <div>
           <p class="text-[11px] sm:text-[12px] font-semibold text-ink-700 mb-2">USDT (TRC20) Address</p>
-          <div class="bg-ink-50 border border-ink-200 rounded-lg p-2.5 text-[10px] sm:text-[11px] font-mono break-all text-ink-600">0x6a656567FC13E44aa9933262ef3cE27Bc62b1473
-</div>
+          <div class="bg-ink-50 border border-ink-200 rounded-lg p-2.5 text-[10px] sm:text-[11px] font-mono break-all text-ink-600">0x6a656567FC13E44aa9933262ef3cE27Bc62b1473</div>
           <div class="w-36 h-36 sm:w-40 sm:h-40 bg-ink-100 rounded-lg mx-auto mt-3 flex items-center justify-center overflow-hidden">
             <img src="/static/usdt.png" alt="USDT QR" class="w-full h-full object-contain" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=&quot;text-ink-400 text-[10px]&quot;>usdt.png</span>'">
           </div>
@@ -448,12 +447,13 @@ let ORDERS = [];
 let allCards = [];
 let currentPage = 1;
 let totalPages = 1;
+let isLoadingMore = false;  // NEW
 const PER_PAGE = 10;
 const TOTAL_DB_COUNT = {{ total_db_count }};
 const ECOMM = "{{ ecomm_api }}";
 
 // ============================================================
-// UTILS — proper decimal handling
+// UTILS
 // ============================================================
 function fmtMoney(n) {
   const v = parseFloat(n);
@@ -646,10 +646,57 @@ function renderPage() {
   `).join('');
   document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages} · Showing ${slice.length} of ${TOTAL_DB_COUNT}`;
   document.getElementById('prevBtn').disabled = currentPage <= 1;
-  document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+
+  // NEW: explore mode me nextBtn hamesha enabled (infinite scroll)
+  const isExplore = !document.getElementById('binInput').value.trim();
+  document.getElementById('nextBtn').disabled = isExplore ? false : (currentPage >= totalPages);
 }
-function nextPage() { if (currentPage < totalPages) { currentPage++; renderPage(); } }
+
+// NEW: smart nextPage — explore mode me load more
+function nextPage() {
+  if (currentPage >= totalPages) {
+    const isExplore = !document.getElementById('binInput').value.trim();
+    if (isExplore) { loadMoreCards(); return; }
+    return;
+  }
+  currentPage++;
+  renderPage();
+}
 function prevPage() { if (currentPage > 1) { currentPage--; renderPage(); } }
+
+// NEW: load more cards from backend (infinite explore)
+async function loadMoreCards() {
+  if (isLoadingMore) return;
+  isLoadingMore = true;
+  const btn = document.getElementById('nextBtn');
+  const orig = btn.innerHTML;
+  btn.innerHTML = 'Loading...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/explore');
+    const data = await res.json();
+    if (data.status === 'ok' && data.cards && data.cards.length > 0) {
+      allCards = allCards.concat(data.cards);
+      totalPages = Math.max(1, Math.ceil(allCards.length / PER_PAGE));
+      currentPage++;
+      renderPage();
+      const sb = document.getElementById('statsBar');
+      const ub = [...new Set(allCards.map(c => c.bin))];
+      sb.innerHTML = `Mixed BINs: <b>${ub.length}</b> · ${ub.slice(0, 5).join(', ')}${ub.length > 5 ? '...' : ''} · Total: <b>${allCards.length}</b>`;
+    } else {
+      btn.innerHTML = orig;
+      btn.disabled = false;
+    }
+  } catch (e) {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  } finally {
+    isLoadingMore = false;
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  }
+}
 
 async function loadCards(bin) {
   const body = document.getElementById('cardsBody');
@@ -733,14 +780,12 @@ async function addToCart(cardStr) {
     description: card.cc_string || '',
     stock: 1
   });
-  console.log('[addToCart] product add response:', prodRes);
   if (prodRes.status !== 'success') {
     alert('Product add failed: ' + (prodRes.message || 'Unknown'));
     return;
   }
 
   const res = await apiPost('/cart/add', { product_id: pid, quantity: 1 });
-  console.log('[addToCart] cart add response:', res);
   if (res.status !== 'success') {
     alert('Cart add failed: ' + (res.message || 'Unknown'));
     return;
@@ -820,7 +865,7 @@ async function checkout() {
 }
 
 // ============================================================
-// ORDERS — parse title: name|bin|brand|country|level|num|mm|yy|cvv
+// ORDERS
 // ============================================================
 async function loadOrders() {
   if (!TOKEN) return;
@@ -921,16 +966,13 @@ function escapeHtml(s) {
 }
 
 // ============================================================
-// BOOT — explore without login, cart/orders need login
+// BOOT
 // ============================================================
 document.getElementById('binInput').addEventListener('keypress', e => { if (e.key === 'Enter') searchBIN(); });
 
 document.addEventListener('DOMContentLoaded', () => {
-  initApp();  // Always init — cards load without login, cart/orders only if logged in
+  initApp();
 });
-
-// Bina login pe bhi explore kar sakte hain — par cart pe login modal
-// Body pe click handler sirf tab jab protected tab khole
 </script>
 </body>
 </html>
