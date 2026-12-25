@@ -107,14 +107,12 @@ tailwind.config = { theme: { extend: { colors: {
   .auth-overlay-anim { animation: fadeIn 0.2s ease-out; }
   .auth-card-anim { animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
   .toast-anim { animation: slideUp 0.3s ease-out; }
-  /* Mobile nav scroll */
   @media (max-width: 767px) {
     .nav-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .nav-scroll::-webkit-scrollbar { display: none; }
     .nav-scroll ul { min-width: max-content; }
-    .nav-scroll li { flex: 0 0 auto; min-width: 90px; padding: 12px 8px; }
+    .nav-scroll li { flex: 0 0 auto; min-width: 85px; padding: 12px 8px; }
   }
-  /* Better balance display */
   .balance-value { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .price-value { font-variant-numeric: tabular-nums; }
 </style>
@@ -126,7 +124,9 @@ tailwind.config = { theme: { extend: { colors: {
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 auth-card-anim">
     <h2 class="text-lg font-bold text-ink-800 text-center mb-1" id="authTitle">Login</h2>
     <p class="text-[11px] text-ink-500 text-center mb-5" id="authSubtitle">Welcome back to SHOP BLCUB</p>
-    <div class="flex flex-col gap-3">
+
+    <!-- Login/Signup Main Form -->
+    <div id="authMainForm" class="flex flex-col gap-3">
       <div>
         <label class="text-[11px] text-ink-600 font-medium block mb-1">Username</label>
         <input id="authUser" type="text" class="w-full px-3 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
@@ -136,14 +136,50 @@ tailwind.config = { theme: { extend: { colors: {
         <input id="authPass" type="password" class="w-full px-3 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
       </div>
       <div id="signupExtra" class="hidden">
-        <label class="text-[11px] text-ink-600 font-medium block mb-1">Secondary Password</label>
+        <label class="text-[11px] text-ink-600 font-medium block mb-1">Secondary Password (for recovery)</label>
         <input id="authSec" type="password" class="w-full px-3 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
       </div>
+
+      <!-- MATH CAPTCHA -->
+      <div>
+        <label class="text-[11px] text-ink-600 font-medium block mb-1">Security Question (Captcha)</label>
+        <div class="flex items-center gap-2">
+          <span id="captchaQuestion" class="px-3 py-2.5 bg-ink-100 border border-ink-200 rounded-lg font-bold text-sm text-ink-800 select-none">5 + 2 = ?</span>
+          <input id="captchaInput" type="number" placeholder="Answer" class="flex-1 px-3 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
+          <button type="button" onclick="generateCaptcha()" class="px-2 py-2.5 bg-ink-100 border border-ink-200 rounded-lg text-xs hover:bg-ink-200 transition" title="Refresh captcha">↻</button>
+        </div>
+      </div>
+
       <div id="authError" class="hidden text-rose-500 text-[11px] text-center bg-rose-50 border border-rose-200 rounded-md py-1.5"></div>
       <button onclick="doAuth()" id="authBtn" class="btn w-full py-2.5 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 shadow-sm">Login</button>
+      
+      <div class="flex justify-between items-center mt-1">
+        <p class="text-[11px] text-ink-500">
+          <span id="authSwitchText">Don't have an account?</span>
+          <a href="#" onclick="toggleAuth(event)" id="authSwitchBtn" class="text-brand-600 font-semibold hover:underline">Signup</a>
+        </p>
+        <a href="#" onclick="showForgot(event)" class="text-[11px] text-amber-600 font-semibold hover:underline">Forgot password?</a>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <div id="forgotForm" class="hidden flex-col gap-3">
+      <div>
+        <label class="text-[11px] text-ink-600 font-medium block mb-1">Username</label>
+        <input id="forgotUser" type="text" class="w-full px-3 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
+      </div>
+      <div>
+        <label class="text-[11px] text-ink-600 font-medium block mb-1">Secondary Password</label>
+        <input id="forgotSec" type="password" class="w-full px-3 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
+      </div>
+      <div>
+        <label class="text-[11px] text-ink-600 font-medium block mb-1">New Password</label>
+        <input id="forgotNewPass" type="password" class="w-full px-3 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
+      </div>
+      <div id="forgotError" class="hidden text-rose-500 text-[11px] text-center bg-rose-50 border border-rose-200 rounded-md py-1.5"></div>
+      <button onclick="doForgot()" id="forgotBtn" class="btn w-full py-2.5 bg-amber-600 text-white rounded-lg text-sm font-semibold hover:bg-amber-700 shadow-sm">Reset Password</button>
       <p class="text-center text-[11px] text-ink-500 mt-1">
-        <span id="authSwitchText">Don't have an account?</span>
-        <a href="#" onclick="toggleAuth(event)" id="authSwitchBtn" class="text-brand-600 font-semibold hover:underline">Signup</a>
+        <a href="#" onclick="backToLogin(event)" class="text-brand-600 font-semibold hover:underline">← Back to Login</a>
       </p>
     </div>
   </div>
@@ -161,7 +197,8 @@ tailwind.config = { theme: { extend: { colors: {
         <p class="text-[10px] sm:text-[11px] text-ink-500 leading-tight">Balance</p>
         <p id="balanceBtn" class="text-base sm:text-lg font-bold text-emerald-600 balance-value">$0.00</p>
       </button>
-      <button onclick="logout()" class="px-3 sm:px-4 py-2 bg-white border border-ink-200 text-ink-600 rounded-lg text-xs font-medium hover:bg-ink-50 transition btn">Logout</button>
+      <!-- FIXED: Guest mode me Logout ki jagah Login dikhega -->
+      <button id="headerAuthBtn" onclick="handleHeaderAuth()" class="px-3 sm:px-4 py-2 bg-white border border-ink-200 text-ink-600 rounded-lg text-xs font-medium hover:bg-ink-50 transition btn">Login</button>
     </div>
   </div>
 </header>
@@ -174,7 +211,9 @@ tailwind.config = { theme: { extend: { colors: {
       <li onclick="showTab('cart')" data-tab="cart" class="nav-tab flex-1 py-3 text-center border-r border-ink-100 cursor-pointer text-xs sm:text-sm text-ink-600">Cart <span id="cartCount" class="text-brand-600 font-semibold"></span></li>
       <li onclick="showTab('orders')" data-tab="orders" class="nav-tab flex-1 py-3 text-center border-r border-ink-100 cursor-pointer text-xs sm:text-sm text-ink-600">Orders</li>
       <li onclick="showTab('balance')" data-tab="balance" class="nav-tab flex-1 py-3 text-center border-r border-ink-100 cursor-pointer text-xs sm:text-sm text-ink-600">Add Money</li>
-      <li onclick="showTab('rules')" data-tab="rules" class="nav-tab flex-1 py-3 text-center cursor-pointer text-xs sm:text-sm text-ink-600">Rules</li>
+      <li onclick="showTab('rules')" data-tab="rules" class="nav-tab flex-1 py-3 text-center border-r border-ink-100 cursor-pointer text-xs sm:text-sm text-ink-600">Rules</li>
+      <!-- NEW SETTINGS TAB -->
+      <li onclick="showTab('settings')" data-tab="settings" class="nav-tab flex-1 py-3 text-center cursor-pointer text-xs sm:text-sm text-ink-600">Settings</li>
     </ul>
   </div>
 </nav>
@@ -183,7 +222,7 @@ tailwind.config = { theme: { extend: { colors: {
 <div id="tab-home" class="tab-content">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
     <div class="bg-white border border-ink-200 rounded-xl shadow-soft p-5 sm:p-6 mb-4 sm:mb-5">
-      <h2 class="text-lg sm:text-xl font-bold text-ink-900">Hello, <span id="userName" class="text-brand-600">User</span></h2>
+      <h2 class="text-lg sm:text-xl font-bold text-ink-900">Hello, <span id="userName" class="text-brand-600">Guest</span></h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-4">
         <div class="bg-ink-50 rounded-lg p-3">
           <p class="text-[10px] sm:text-[11px] text-ink-500">Last visit</p>
@@ -314,7 +353,6 @@ tailwind.config = { theme: { extend: { colors: {
 <div id="tab-balance" class="tab-content hidden">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-      <!-- UPI -->
       <div class="bg-white border border-ink-200 rounded-xl shadow-soft p-5 sm:p-6">
         <div class="flex items-center gap-2 mb-4">
           <div class="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 font-bold">₹</div>
@@ -332,7 +370,6 @@ tailwind.config = { theme: { extend: { colors: {
         <button onclick="payUPI()" class="btn w-full py-2.5 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 shadow-sm">Pay via UPI</button>
         <p id="upiMsg" class="text-[11px] sm:text-[12px] text-center mt-3"></p>
       </div>
-      <!-- Crypto -->
       <div class="bg-white border border-ink-200 rounded-xl shadow-soft p-5 sm:p-6">
         <div class="flex items-center gap-2 mb-4">
           <div class="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600 font-bold">₿</div>
@@ -434,6 +471,33 @@ tailwind.config = { theme: { extend: { colors: {
   </div>
 </div>
 
+<!-- SETTINGS (NEW) -->
+<div id="tab-settings" class="tab-content hidden">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+    <div class="bg-white border border-ink-200 rounded-xl shadow-soft p-5 sm:p-6">
+      <h2 class="text-base sm:text-lg font-bold text-ink-900 mb-1">⚙️ Account Settings</h2>
+      <p class="text-[11px] text-ink-500 mb-5">Change your password here.</p>
+      
+      <div class="flex flex-col gap-4">
+        <div>
+          <label class="text-[11px] text-ink-600 font-medium block mb-1">Current Password</label>
+          <input id="settingsOldPass" type="password" placeholder="Enter current password" class="w-full px-4 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
+        </div>
+        <div>
+          <label class="text-[11px] text-ink-600 font-medium block mb-1">New Password</label>
+          <input id="settingsNewPass" type="password" placeholder="Enter new password" class="w-full px-4 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
+        </div>
+        <div>
+          <label class="text-[11px] text-ink-600 font-medium block mb-1">Confirm New Password</label>
+          <input id="settingsConfirmPass" type="password" placeholder="Confirm new password" class="w-full px-4 py-2.5 border border-ink-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition">
+        </div>
+        <div id="settingsMsg" class="hidden text-[11px] text-center rounded-md py-1.5"></div>
+        <button onclick="changePassword()" class="btn w-full py-2.5 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 shadow-sm">Update Password</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 // ============================================================
 // STATE
@@ -447,10 +511,22 @@ let ORDERS = [];
 let allCards = [];
 let currentPage = 1;
 let totalPages = 1;
-let isLoadingMore = false;  // NEW
+let isLoadingMore = false;
 const PER_PAGE = 10;
 const TOTAL_DB_COUNT = {{ total_db_count }};
 const ECOMM = "{{ ecomm_api }}";
+
+// ============================================================
+// CAPTCHA
+// ============================================================
+let captchaAnswer = 0;
+function generateCaptcha() {
+  const a = Math.floor(Math.random() * 10) + 1;
+  const b = Math.floor(Math.random() * 10) + 1;
+  captchaAnswer = a + b;
+  const el = document.getElementById('captchaQuestion');
+  if (el) el.textContent = `${a} + ${b} = ?`;
+}
 
 // ============================================================
 // UTILS
@@ -490,7 +566,14 @@ setInterval(() => {
 // AUTH
 // ============================================================
 let authMode = 'login';
-function showAuth() { document.getElementById('authOverlay').classList.remove('hidden'); }
+function showAuth() {
+  document.getElementById('authOverlay').classList.remove('hidden');
+  generateCaptcha();
+  document.getElementById('authMainForm').classList.remove('hidden');
+  document.getElementById('authMainForm').classList.add('flex');
+  document.getElementById('forgotForm').classList.add('hidden');
+  document.getElementById('forgotForm').classList.remove('flex');
+}
 function hideAuth() { document.getElementById('authOverlay').classList.add('hidden'); }
 function toggleAuth(e) {
   e.preventDefault();
@@ -502,19 +585,29 @@ function toggleAuth(e) {
   document.getElementById('authSwitchBtn').textContent = authMode === 'login' ? 'Signup' : 'Login';
   document.getElementById('signupExtra').classList.toggle('hidden', authMode === 'login');
   document.getElementById('authError').classList.add('hidden');
+  generateCaptcha();
 }
 
 async function doAuth() {
   const username = document.getElementById('authUser').value.trim();
   const password = document.getElementById('authPass').value.trim();
   const sec = document.getElementById('authSec').value.trim();
+  const captchaInput = document.getElementById('captchaInput').value.trim();
   const errEl = document.getElementById('authError');
   errEl.classList.add('hidden');
+
   if (!username || !password) {
     errEl.textContent = 'Username and password required';
     errEl.classList.remove('hidden');
     return;
   }
+  if (parseInt(captchaInput) !== captchaAnswer) {
+    errEl.textContent = 'Incorrect captcha answer. Please try again.';
+    errEl.classList.remove('hidden');
+    generateCaptcha();
+    return;
+  }
+
   const url = authMode === 'login' ? ECOMM + '/auth/login' : ECOMM + '/auth/signup';
   const body = authMode === 'login' ? { username, password } : { username, password, secondary_password: sec, name: username };
   try {
@@ -523,6 +616,7 @@ async function doAuth() {
     if (data.status !== 'success') {
       errEl.textContent = data.message || 'Error';
       errEl.classList.remove('hidden');
+      generateCaptcha();
       return;
     }
     TOKEN = data.token;
@@ -540,15 +634,86 @@ async function doAuth() {
   }
 }
 
+// ============================================================
+// FORGOT PASSWORD
+// ============================================================
+function showForgot(e) {
+  e.preventDefault();
+  document.getElementById('authMainForm').classList.add('hidden');
+  document.getElementById('authMainForm').classList.remove('flex');
+  const ff = document.getElementById('forgotForm');
+  ff.classList.remove('hidden');
+  ff.classList.add('flex');
+  document.getElementById('authTitle').textContent = 'Reset Password';
+  document.getElementById('authSubtitle').textContent = 'Verify your identity';
+  document.getElementById('forgotError').classList.add('hidden');
+}
+function backToLogin(e) {
+  e.preventDefault();
+  document.getElementById('forgotForm').classList.add('hidden');
+  document.getElementById('forgotForm').classList.remove('flex');
+  document.getElementById('authMainForm').classList.remove('hidden');
+  document.getElementById('authMainForm').classList.add('flex');
+  document.getElementById('authTitle').textContent = authMode === 'login' ? 'Login' : 'Signup';
+  document.getElementById('authSubtitle').textContent = authMode === 'login' ? 'Welcome back to SHOP BCLUB' : 'Create your Shop Bclub account';
+  generateCaptcha();
+}
+async function doForgot() {
+  const user = document.getElementById('forgotUser').value.trim();
+  const sec = document.getElementById('forgotSec').value.trim();
+  const newPass = document.getElementById('forgotNewPass').value.trim();
+  const errEl = document.getElementById('forgotError');
+  errEl.classList.add('hidden');
+  if (!user || !sec || !newPass) {
+    errEl.textContent = 'All fields are required';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  try {
+    const res = await fetch(ECOMM + '/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: user, secondary_password: sec, new_password: newPass })
+    });
+    const data = await res.json();
+    if (data.status !== 'success') {
+      errEl.textContent = data.message || 'Reset failed';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    alert('Password reset successful! You can now login with your new password.');
+    backToLogin({ preventDefault: () => {} });
+  } catch (e) {
+    errEl.textContent = 'Network error: ' + e.message;
+    errEl.classList.remove('hidden');
+  }
+}
+
+// ============================================================
+// HEADER AUTH BUTTON (FIX FOR GUEST MODE)
+// ============================================================
+function handleHeaderAuth() {
+  if (TOKEN) {
+    logout();
+  } else {
+    showAuth();
+  }
+}
+function updateHeaderAuthBtn() {
+  const btn = document.getElementById('headerAuthBtn');
+  if (btn) btn.textContent = TOKEN ? 'Logout' : 'Login';
+}
+
 function logout() {
   TOKEN = ''; USERNAME = ''; USER_NAME = '';
   localStorage.removeItem('token');
   localStorage.removeItem('username');
   localStorage.removeItem('user_name');
   CART = []; ORDERS = [];
-  document.getElementById('userName').textContent = 'User';
+  document.getElementById('userName').textContent = 'Guest';
   document.getElementById('balanceBtn').textContent = '$0.00';
   document.getElementById('balanceInfo').textContent = '$0.00';
+  updateHeaderAuthBtn();
   showAuth();
 }
 
@@ -580,6 +745,7 @@ async function adminPost(path, body) {
 // INIT
 // ============================================================
 async function initApp() {
+  updateHeaderAuthBtn();
   document.getElementById('userName').textContent = USER_NAME || USERNAME || 'Guest';
   const lastVisit = localStorage.getItem('last_visit') || new Date().toISOString();
   document.getElementById('lastVisit').textContent = new Date(lastVisit).toLocaleString();
@@ -610,7 +776,7 @@ async function fetchBalance() {
 // TABS
 // ============================================================
 function showTab(name) {
-  if (!TOKEN && name !== 'home') { showAuth(); return; }
+  if (!TOKEN && name !== 'home' && name !== 'rules') { showAuth(); return; }
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
   document.getElementById('tab-' + name).classList.remove('hidden');
   document.querySelectorAll('.nav-tab').forEach(el => {
@@ -618,6 +784,61 @@ function showTab(name) {
     if (el.dataset.tab === name) el.classList.add('bg-brand-600', 'text-white', 'font-semibold');
   });
   if (name === 'balance') fetchBalance();
+}
+
+// ============================================================
+// SETTINGS - CHANGE PASSWORD
+// ============================================================
+async function changePassword() {
+  const oldPass = document.getElementById('settingsOldPass').value.trim();
+  const newPass = document.getElementById('settingsNewPass').value.trim();
+  const confirmPass = document.getElementById('settingsConfirmPass').value.trim();
+  const msgEl = document.getElementById('settingsMsg');
+  msgEl.classList.add('hidden');
+
+  if (!oldPass || !newPass || !confirmPass) {
+    msgEl.textContent = 'All fields are required';
+    msgEl.className = 'text-[11px] text-center rounded-md py-1.5 bg-rose-50 text-rose-500 border border-rose-200';
+    msgEl.classList.remove('hidden');
+    return;
+  }
+  if (newPass !== confirmPass) {
+    msgEl.textContent = 'New password and confirm password do not match';
+    msgEl.className = 'text-[11px] text-center rounded-md py-1.5 bg-rose-50 text-rose-500 border border-rose-200';
+    msgEl.classList.remove('hidden');
+    return;
+  }
+  if (newPass.length < 4) {
+    msgEl.textContent = 'Password must be at least 4 characters';
+    msgEl.className = 'text-[11px] text-center rounded-md py-1.5 bg-rose-50 text-rose-500 border border-rose-200';
+    msgEl.classList.remove('hidden');
+    return;
+  }
+
+  try {
+    const res = await fetch(ECOMM + '/auth/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + TOKEN },
+      body: JSON.stringify({ old_password: oldPass, new_password: newPass })
+    });
+    const data = await res.json();
+    if (data.status !== 'success') {
+      msgEl.textContent = data.message || 'Password change failed';
+      msgEl.className = 'text-[11px] text-center rounded-md py-1.5 bg-rose-50 text-rose-500 border border-rose-200';
+      msgEl.classList.remove('hidden');
+      return;
+    }
+    msgEl.textContent = 'Password changed successfully!';
+    msgEl.className = 'text-[11px] text-center rounded-md py-1.5 bg-emerald-50 text-emerald-600 border border-emerald-200';
+    msgEl.classList.remove('hidden');
+    document.getElementById('settingsOldPass').value = '';
+    document.getElementById('settingsNewPass').value = '';
+    document.getElementById('settingsConfirmPass').value = '';
+  } catch (e) {
+    msgEl.textContent = 'Network error: ' + e.message;
+    msgEl.className = 'text-[11px] text-center rounded-md py-1.5 bg-rose-50 text-rose-500 border border-rose-200';
+    msgEl.classList.remove('hidden');
+  }
 }
 
 // ============================================================
@@ -647,12 +868,10 @@ function renderPage() {
   document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages} · Showing ${slice.length} of ${TOTAL_DB_COUNT}`;
   document.getElementById('prevBtn').disabled = currentPage <= 1;
 
-  // NEW: explore mode me nextBtn hamesha enabled (infinite scroll)
   const isExplore = !document.getElementById('binInput').value.trim();
   document.getElementById('nextBtn').disabled = isExplore ? false : (currentPage >= totalPages);
 }
 
-// NEW: smart nextPage — explore mode me load more
 function nextPage() {
   if (currentPage >= totalPages) {
     const isExplore = !document.getElementById('binInput').value.trim();
@@ -664,7 +883,6 @@ function nextPage() {
 }
 function prevPage() { if (currentPage > 1) { currentPage--; renderPage(); } }
 
-// NEW: load more cards from backend (infinite explore)
 async function loadMoreCards() {
   if (isLoadingMore) return;
   isLoadingMore = true;
@@ -971,6 +1189,7 @@ function escapeHtml(s) {
 document.getElementById('binInput').addEventListener('keypress', e => { if (e.key === 'Enter') searchBIN(); });
 
 document.addEventListener('DOMContentLoaded', () => {
+  generateCaptcha();
   initApp();
 });
 </script>
